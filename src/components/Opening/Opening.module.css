@@ -1,0 +1,49 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: radial-gradient(ellipse at 50% 46%, #131a22, #030405 66%);
+  color: #fff;
+}
+.screen[open] {
+  display: grid;
+  place-items: center;
+  animation: fade-out .48s ease 2.22s both;
+}
+:global(body):has(.screen[open]) { overflow: hidden; }
+.screen::backdrop { background: transparent; }
+.light {
+  position: absolute;
+  inset: -35%;
+  background: linear-gradient(107deg, transparent 44%, rgb(167 208 242 / .06) 49%, rgb(199 228 253 / .22) 50%, rgb(120 163 200 / .05) 51%, transparent 57%);
+  pointer-events: none;
+  animation: sweep 1.8s cubic-bezier(.18, .64, .29, 1) both;
+}
+.logo {
+  position: relative;
+  width: clamp(150px, 30vw, 290px);
+  height: auto;
+  filter: brightness(0) invert(1);
+  animation: reveal 1.7s cubic-bezier(.2, .7, .27, 1) both;
+}
+@keyframes reveal {
+  0% { opacity: 0; transform: scale(.85); filter: brightness(0) invert(1) blur(9px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1); filter: brightness(0) invert(1) blur(0); }
+}
+@keyframes sweep {
+  0% { opacity: 0; transform: translateX(-36%); }
+  40% { opacity: .8; }
+  100% { opacity: 0; transform: translateX(36%); }
+}
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

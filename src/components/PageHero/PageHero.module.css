@@ -1,0 +1,46 @@
+.banner {
+  --banner-height: clamp(370px, 50vw, 850px);
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  height: var(--banner-height);
+  overflow: hidden;
+  background: #527a99;
+  color: white;
+}
+.bannerScene {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: max(100%, calc(var(--banner-height) * 2));
+  aspect-ratio: 2 / 1;
+  transform: translateX(-50%);
+}
+.bannerScene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bannerScene::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(94px, 12cqw, 160px);
+  content: "";
+  background: linear-gradient(rgb(18 32 45 / .64), transparent);
+}
+.bannerTitle {
+  position: absolute;
+  inset: max(75px, calc(var(--banner-height) * .1)) 0 auto;
+  font: 780 min(22cqw, calc(var(--banner-height) * .4 - 65px))/.82 var(--font-heading);
+  letter-spacing: -.075em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 2px 22px rgb(22 37 53 / .23);
+}
+.bannerScene::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--banner-image) center / cover no-repeat;
+  /* Repeat the original image below the roofline so the façade sits in front of the title. */
+  clip-path: polygon(
+    8.25% 38%, 17.2% 38%, 18.8% 40.4%, 35% 40.4%, 35% 35.4%, 40.7% 32.8%,
+    44% 35.5%, 53.6% 35.5%, 57.6% 33.3%, 62% 32.8%, 62.5% 34.8%, 63.6% 36.5%,
+    66% 33.8%, 66.8% 31.2%, 84.9% 31.2%, 84.9% 34%, 97.7% 34%, 97.7% 100%, 8.25% 100%
+  );
+}

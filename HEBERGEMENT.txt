@@ -1,0 +1,19 @@
+ADA Architecture
+
+Pour héberger ou présenter le site
+Décompressez l’archive et téléversez le contenu du dossier dist à la racine
+du site chez votre hébergeur. Le fichier index.html doit s’y trouver avec
+les dossiers assets, images et videos. Cette version est déjà compilée.
+Elle fonctionne aussi si elle est servie dans un sous-dossier.
+
+Pour modifier le site en local
+Avec Node.js 22 ou 24 installé, ouvrez ce dossier dans un terminal puis lancez
+    npm ci
+    npm run dev
+Ouvrez l’adresse indiquée dans le terminal.
+
+Pour refaire la version d’hébergement après une modification
+    npm run build -- --base=./
+
+Le formulaire de contact est en mode démonstration. La validation affiche
+une confirmation à l’écran, mais aucun message n’est envoyé.

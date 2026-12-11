@@ -32,4 +32,3 @@ Les projets, images et textes présents sont des contenus de démonstration à r
 
 Le nom « ATELIER » est provisoire. Modifie-le dans le header, le footer et `index.html`.
 Les styles de chaque composant/page sont isolés dans leur propre fichier `.module.css`.
-# Version-architecture-2
