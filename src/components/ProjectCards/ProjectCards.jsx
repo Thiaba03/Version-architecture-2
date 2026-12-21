@@ -44,7 +44,7 @@ export default function ProjectCards({ projects, active, onSelect, galleryUrl })
               className={styles.card}
               aria-label={`Voir le projet ${project.title}`}
             >
-              <img src={project.cover} alt="" />
+              <img src={project.cover} alt="" loading="lazy" decoding="async" />
               <div className={styles.caption}>
                 <p className={styles.meta}>
                   {[project.location, project.buildingType || project.category, project.status || (project.illustrative ? "Concept" : null)].filter(Boolean).join(" · ")}

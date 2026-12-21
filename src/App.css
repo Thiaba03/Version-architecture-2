@@ -74,7 +74,12 @@ img { display: block; max-width: 100%; }
 .skip-content:focus { transform: none; }
 #main-content:focus { outline: none; }
 @media (max-width: 650px) {
-  :root { --text-title: clamp(2.25rem, 8vw, 3.25rem); }
+  :root {
+    --gutter: clamp(18px, 5vw, 28px);
+    --section-gap: clamp(46px, 10vw, 66px);
+    --text-title: clamp(2.25rem, 8vw, 3.25rem);
+  }
+  .page-shell { padding-top: 92px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }

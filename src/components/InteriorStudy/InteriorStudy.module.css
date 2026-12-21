@@ -20,5 +20,6 @@
   .intro { grid-column: 1 / -1; }
 }
 @media (max-width: 490px) {
-  .study { grid-template-columns: minmax(0, 1fr); }
+  .study { column-gap: 12px; }
+  .study img { aspect-ratio: 4 / 5; }
 }

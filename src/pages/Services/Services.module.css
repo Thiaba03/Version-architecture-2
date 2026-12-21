@@ -127,6 +127,9 @@
 @media (max-width: 490px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 650px) {
+  .openingStudy { padding-top: 92px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .reveal { animation: services-reveal .48s cubic-bezier(.22, .61, .36, 1) both; }
   @keyframes services-reveal {

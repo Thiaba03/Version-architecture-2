@@ -6,7 +6,7 @@ const maximumDuration = 3000;
 function shouldPlay() {
   return typeof window !== "undefined" &&
     typeof window.HTMLDialogElement?.prototype.showModal === "function" &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    !window.matchMedia("(max-width: 650px), (prefers-reduced-motion: reduce)").matches;
 }
 
 function OpeningDialog({ onFinish }) {

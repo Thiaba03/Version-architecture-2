@@ -160,4 +160,5 @@
 }
 @media (max-width: 485px) {
   .fields { grid-template-columns: minmax(0, 1fr); }
+  .primaryButton, .mapHeader > a { width: 100%; }
 }

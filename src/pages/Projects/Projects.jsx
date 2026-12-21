@@ -1,5 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router-dom";
+import Icon from "../../components/Icon/Icon";
 import PageHero from "../../components/PageHero/PageHero";
 import ProjectLink from "../../components/ProjectCards/ProjectLink";
 import projects from "../../data/projects";
@@ -10,10 +12,12 @@ const buildings = [...new Set(projects.map(project => project.buildingType).filt
 
 export default function Projects() {
   const galleryRef = useRef(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const client = params.get("commanditaire") || "";
   const building = params.get("batiment") || "";
+  const filterCount = Number(Boolean(client)) + Number(Boolean(building));
   const filters = [
     { key: "batiment", title: "Type de bâtiment", all: "Tous les bâtiments", options: buildings, value: building },
     { key: "commanditaire", title: "Commanditaire", all: "Tous les commanditaires", options: clients, value: client },
@@ -51,29 +55,37 @@ export default function Projects() {
       <PageHero />
       <div className={`page-shell ${styles.pageContent}`}>
         <section ref={galleryRef} className={styles.gallery} aria-label="Galerie des projets">
-          <div className={styles.filters}>
-            {filters.map(({ key, title, all, options, value }) => (
-              <fieldset key={key} className={styles.filterGroup}>
-                <legend>{title}</legend>
-                <div className={styles.options}>
-                  {["", ...options].map(option => (
-                    <button
-                      key={option}
-                      className={styles.option}
-                      type="button"
-                      aria-pressed={option === value}
-                      onClick={() => updateFilter(key, option)}
-                    >
-                      {option || all}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            ))}
-          </div>
-          <div className={styles.results}>
-            <p role="status">{visible.length} {visible.length === 1 ? "projet" : "projets"}</p>
-            {(client || building) && <button type="button" onClick={() => setParams({}, { replace: true })}>Réinitialiser les filtres</button>}
+          <div className={styles.controls}>
+            <button type="button" className={`action-link ${styles.filterToggle}`}
+              aria-controls="project-filters" aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen(open => !open)}>
+              <Icon icon={SlidersHorizontal} size={16} />
+              {filterCount ? `Filtres (${filterCount})` : "Filtres"}
+            </button>
+            <div className={styles.filters} id="project-filters" data-expanded={filtersOpen}>
+              {filters.map(({ key, title, all, options, value }) => (
+                <fieldset key={key} className={styles.filterGroup}>
+                  <legend>{title}</legend>
+                  <div className={styles.options}>
+                    {["", ...options].map(option => (
+                      <button
+                        key={option}
+                        className={styles.option}
+                        type="button"
+                        aria-pressed={option === value}
+                        onClick={() => updateFilter(key, option)}
+                      >
+                        {option || all}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+            <div className={styles.results}>
+              <p role="status">{visible.length} {visible.length === 1 ? "projet" : "projets"}</p>
+              {filterCount > 0 && <button type="button" onClick={() => setParams({}, { replace: true })}>Réinitialiser les filtres</button>}
+            </div>
           </div>
           {ordered.length > 0 ? (
             <ul className={styles.projectGrid} role="list">

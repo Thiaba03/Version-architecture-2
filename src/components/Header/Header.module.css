@@ -39,3 +39,11 @@
 .overHero .contactButton:hover { background: #efefef; }
 .overHero :focus-visible { outline-color: white; }
 .overHero .logo { padding: 5px 8px; border-radius: 6px; background: #fff; }
+
+@media (max-width: 650px) {
+  .header, .menuHeader { padding: 10px var(--gutter); }
+  .scrolled, .menuHeaderCompact { padding-block: 8px; }
+  .header:not(.overHero) { background: #fff; }
+  .logo img { height: 40px; }
+  .mobileNav { gap: 16px; }
+}

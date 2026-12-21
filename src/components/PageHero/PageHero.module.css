@@ -38,6 +38,8 @@
   text-transform: uppercase;
   text-shadow: 0 2px 22px rgb(22 37 53 / .23);
 }
-@media (max-width: 599px) {
-  .bannerScene img { object-position: center 42%; }
+@media (max-width: 650px) {
+  .banner { --banner-height: clamp(235px, 71vw, 350px); }
+  .bannerScene img { object-position: center 47%; }
+  .bannerTitle { inset-block-start: 86px; font-size: clamp(2.85rem, 12vw, 4.5rem); line-height: .96; }
 }

@@ -181,6 +181,20 @@
 .invitationActions .textLink { font-size: .9375rem; }
 
 @media (max-width: 650px) {
+  .hero { --studio-media-height: clamp(238px, 70vw, 420px); min-height: 0; background: var(--color-bg); color: var(--color-black); }
+  .heroPoster, .heroVideo, .hero::after { height: var(--studio-media-height); }
+  .hero::after {
+    background: linear-gradient(180deg, rgb(12 22 31 / .56), transparent 36%, transparent 65%, rgb(12 22 31 / .62));
+  }
+  .heroText { justify-items: start; gap: 9px; padding-block: calc(var(--studio-media-height) + 22px) 0; text-align: left; }
+  .heroText h1 { font-size: clamp(2.75rem, 10.6vw, 4.25rem); }
+  .heroText p { color: var(--color-muted); }
+  .heroText p:last-of-type { font-size: 1rem; text-wrap: pretty; }
+  .heroText .discover { border-color: var(--color-black); background: var(--color-black); color: white; }
+  .heroText .discover:hover { border-color: var(--color-hover); background: var(--color-hover); }
+  .hero :focus-visible { outline-color: var(--color-black); }
+  .heroCredit, .videoControl { top: calc(var(--studio-media-height) - 58px); bottom: auto; color: white; }
+  .videoControl:focus-visible { outline-color: white; }
   .steps li, .intro, .office { grid-template-columns: minmax(0, 1fr); }
 }
 
