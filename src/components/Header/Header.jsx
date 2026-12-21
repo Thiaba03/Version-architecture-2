@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import gsap from "gsap";
 import Icon from "../Icon/Icon";
 import styles from "./Header.module.css";
 
@@ -11,11 +10,15 @@ const links = [
   { name: "Le studio", path: "/studio" },
   { name: "Services", path: "/services" }
 ];
+const logoSrc = `${import.meta.env.BASE_URL}images/ada-architecture.png`;
 
 export default function Header() {
-  const { pathname } = useLocation();
+  const { key, pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  const openButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 0);
@@ -24,30 +27,45 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useLayoutEffect(() => setMenuOpen(false), [key]);
+
   useEffect(() => {
-    if (!menuOpen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(".mobileLink", { y: 25, opacity: 0 }, {
-        y: 0, opacity: 1, duration: .6, stagger: .09, ease: "power3.out"
-      });
-    });
-    return () => ctx.revert();
+    const mobile = window.matchMedia("(max-width: 900px)");
+    function handleResize(event) {
+      if (!event.matches) setMenuOpen(false);
+    }
+    mobile.addEventListener("change", handleResize);
+    return () => mobile.removeEventListener("change", handleResize);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!menuOpen) return;
+    const menu = menuRef.current;
+    const previousOverflow = document.body.style.overflow;
+    menu.showModal();
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current.focus();
+    return () => {
+      menu.close();
+      document.body.style.overflow = previousOverflow;
+    };
   }, [menuOpen]);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!menuOpen && menuRef.current.contains(document.activeElement)) {
+      openButtonRef.current.focus({ preventScroll: true });
+    }
   }, [menuOpen]);
 
   const closeMenu = () => setMenuOpen(false);
-  const overHero = ["/", "/projets", "/studio"].includes(pathname) && !scrolled && !menuOpen;
+  const overHero = ["/", "/projets", "/studio"].includes(pathname) && !scrolled;
 
   return (
     <>
       <header className={`${styles.header} ${scrolled ? styles.scrolled : ""} ${overHero ? styles.overHero : ""}`}>
         <div className={styles.inner}>
           <Link to="/" className={styles.logo} onClick={closeMenu}>
-            <img src={`${import.meta.env.BASE_URL}images/ada-architecture.png`} width={432} height={412} alt="ADA Architecture — Accueil" />
+            <img src={logoSrc} width={432} height={412} alt="ADA Architecture — Accueil" />
           </Link>
           <nav className={styles.desktopNav} aria-label="Navigation principale">
             {links.map(link => (
@@ -60,29 +78,39 @@ export default function Header() {
           <Link to="/contact" className={styles.contactButton} onClick={closeMenu}>
             Contactez-nous
           </Link>
-          <button className={styles.menuButton} onClick={() => setMenuOpen(v => !v)}
-            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={menuOpen}>
-            <Icon icon={menuOpen ? X : Menu} size={22} />
+          <button ref={openButtonRef} type="button" className={styles.menuButton} onClick={event => {
+            event.currentTarget.focus({ preventScroll: true });
+            setMenuOpen(true);
+          }}
+            aria-label="Ouvrir le menu" aria-expanded={menuOpen} aria-controls="mobile-menu" aria-haspopup="dialog">
+            <Icon icon={Menu} size={22} />
           </button>
         </div>
       </header>
-      <div className={`${styles.mobileMenu} ${menuOpen ? styles.menuOpen : ""}`}
-        aria-hidden={!menuOpen}>
+      <dialog id="mobile-menu" className={styles.mobileMenu} ref={menuRef}
+        aria-label="Menu" data-lenis-prevent onCancel={event => {
+          event.preventDefault();
+          closeMenu();
+        }}>
+        <div className={`${styles.menuHeader} ${scrolled ? styles.menuHeaderCompact : ""}`}>
+          <Link to="/" className={styles.logo} onClick={closeMenu}>
+            <img src={logoSrc} width={432} height={412} alt="ADA Architecture — Accueil" />
+          </Link>
+          <Link to="/contact" className={styles.contactButton} onClick={closeMenu}>Contactez-nous</Link>
+          <button ref={closeButtonRef} type="button" className={styles.menuButton} onClick={closeMenu} aria-label="Fermer le menu">
+            <Icon icon={X} size={22} />
+          </button>
+        </div>
         <nav className={styles.mobileNav} aria-label="Navigation mobile">
           {links.map(link => (
             <NavLink key={link.path} to={link.path} onClick={closeMenu}
-              tabIndex={menuOpen ? 0 : -1}
-              className={({ isActive }) => `mobileLink ${styles.mobileLink} ${isActive ? styles.active : ""}`}>
+              className={({ isActive }) => `${styles.mobileLink} ${isActive ? styles.mobileActive : ""}`}>
               {link.name}
             </NavLink>
           ))}
-          <Link to="/contact" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1}
-            className={`mobileLink ${styles.mobileContact}`}>
-            Contactez-nous
-          </Link>
         </nav>
         <span className={styles.menuCaption}>CRÉER DES ESPACES QUI ONT DU SENS.</span>
-      </div>
+      </dialog>
     </>
   );
 }

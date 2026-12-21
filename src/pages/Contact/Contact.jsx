@@ -2,16 +2,22 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowUpRight, ChevronDown, CircleCheck, MapPin, Phone } from "lucide-react";
 import Icon from "../../components/Icon/Icon";
 import ProjectQuestions from "../../components/ProjectQuestions/ProjectQuestions";
-import { officeAddress, officeMap, officePhone, officePhoneHref } from "../../data/cabinet";
+import { officeAddress, officeMap, officePhones } from "../../data/cabinet";
 import OfficeMap from "./OfficeMap";
 import styles from "./Contact.module.css";
 
 const projectTypes = ["Maison individuelle", "Rénovation", "Aménagement intérieur", "Projet commercial", "Autre"];
 const imageBase = `${import.meta.env.BASE_URL}images/`;
-const directionsParams = new URLSearchParams({
+const formId = import.meta.env.VITE_FORMSPREE_FORM_ID?.trim();
+const formEndpoint = formId && /^[a-z0-9]+$/i.test(formId) ? `https://formspree.io/f/${formId}` : null;
+const { building, floor, district, city, country } = officeAddress;
+const mapParams = new URLSearchParams({
   api: "1",
-  destination: officeMap.coordinates.join(","),
+  ...(officeMap.coordinates
+    ? { destination: officeMap.coordinates.join(",") }
+    : { query: [building, district, city, country].join(", ") }),
 });
+const mapLink = `https://www.google.com/maps/${officeMap.coordinates ? "dir" : "search"}/?${mapParams}`;
 const requiredFields = {
   name: "Indiquez votre nom et votre prénom.",
   email: "Indiquez votre adresse e-mail.",
@@ -21,6 +27,8 @@ const requiredFields = {
 function ProjectForm() {
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState("");
+  const [sendError, setSendError] = useState("");
+  const [sending, setSending] = useState(false);
   const confirmationRef = useRef(null);
   const nameRef = useRef(null);
 
@@ -28,10 +36,12 @@ function ProjectForm() {
     if (submitted) confirmationRef.current?.focus();
   }, [submitted]);
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
+    if (sending) return;
     const form = event.currentTarget;
     const nextErrors = {};
+    setSendError("");
 
     for (const [name, emptyMessage] of Object.entries(requiredFields)) {
       const field = form.elements.namedItem(name);
@@ -45,7 +55,27 @@ function ProjectForm() {
       requestAnimationFrame(() => form.elements.namedItem(firstInvalid)?.focus());
       return;
     }
-    setSubmitted(form.elements.namedItem("name").value.trim());
+    const name = form.elements.namedItem("name").value.trim();
+    if (!formEndpoint) {
+      setSubmitted(name);
+      return;
+    }
+
+    const body = new FormData(form);
+    setSending(true);
+    try {
+      const response = await fetch(formEndpoint, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body,
+      });
+      if (!response.ok) throw new Error("Form submission failed");
+      setSubmitted(name);
+    } catch {
+      setSendError("L’envoi a échoué. Votre saisie a été conservée. Réessayez ou contactez-nous par téléphone.");
+    } finally {
+      setSending(false);
+    }
   }
 
   function clearFieldError(event) {
@@ -70,8 +100,10 @@ function ProjectForm() {
       <div className={styles.formPanel}>
         <div className={styles.confirmation} ref={confirmationRef} tabIndex={-1} role="status">
           <Icon icon={CircleCheck} size={22} />
-          <h2>Saisie validée</h2>
-          <p>Merci {submitted}. Ce formulaire est en mode démonstration. Aucun message n’a été envoyé.</p>
+          <h2>{formEndpoint ? "Demande envoyée" : "Saisie validée"}</h2>
+          <p>{formEndpoint
+            ? `Merci ${submitted}. Votre demande a été transmise au service de contact du cabinet.`
+            : `Merci ${submitted}. Ce formulaire est en mode démonstration. Aucun message n’a été envoyé.`}</p>
         </div>
         <button className={`action-link ${styles.secondaryButton}`} type="button" onClick={startNewRequest}>Nouvelle demande</button>
       </div>
@@ -123,8 +155,13 @@ function ProjectForm() {
           {errors.message && <span id="contact-message-error" className={styles.fieldError}>{errors.message}</span>}
         </div>
       </div>
-      <button className={`action-link action-primary ${styles.primaryButton}`} type="submit" aria-describedby="contact-demo-note">Valider ma demande</button>
-      <p id="contact-demo-note" className={styles.note}>Formulaire de démonstration. Les messages ne sont pas envoyés.</p>
+      <button className={`action-link action-primary ${styles.primaryButton}`} type="submit" disabled={sending}
+        aria-describedby={formEndpoint ? undefined : "contact-demo-note"}>
+        {formEndpoint ? "Envoyer ma demande" : "Valider ma demande"}
+      </button>
+      {sending && <p role="status" className={styles.note}>Envoi en cours…</p>}
+      {sendError && <p role="alert" className={styles.fieldError}>{sendError}</p>}
+      {!formEndpoint && <p id="contact-demo-note" className={styles.note}>Formulaire de démonstration. Les messages ne sont pas envoyés.</p>}
     </form>
   );
 }
@@ -152,16 +189,21 @@ export default function Contact() {
               <span className={styles.icon}><Icon icon={MapPin} /></span>
               <address>
                 <strong>Adresse du cabinet</strong>
-                <p>{officeAddress.street}<br />{officeAddress.city}, {officeAddress.country}</p>
+                <p>{building}, {floor}<br />{district}<br />{city}, {country}</p>
                 <button className={styles.mapShortcut} type="button" onClick={() => showSection(mapRef.current)}>Voir la carte</button>
               </address>
             </div>
-            {officePhone && (
-              <a className={`${styles.details} ${styles.phone}`} href={officePhoneHref}>
-                <span className={styles.icon}><Icon icon={Phone} /></span>
-                <span><strong>Téléphone</strong><span className={styles.number}>{officePhone}</span></span>
-              </a>
-            )}
+            <div className={`${styles.details} ${styles.phone}`}>
+              <span className={styles.icon}><Icon icon={Phone} /></span>
+              <div>
+                <strong>Téléphone</strong>
+                <div className={styles.numbers}>
+                  {officePhones.map(({ number, href }) => (
+                    <a key={href} className={styles.number} href={href}>{number}</a>
+                  ))}
+                </div>
+              </div>
+            </div>
           </header>
           <div className={styles.formArea} ref={formRef} tabIndex={-1} aria-label="Formulaire de contact" role="region">
             <ProjectForm />
@@ -176,10 +218,13 @@ export default function Contact() {
           <div className={styles.mapHeader}>
             <div>
               <h2 id="office-map-title" className="editorial-title">Venir au cabinet</h2>
-              <p>{officeAddress.street}, {officeAddress.city}, {officeAddress.country}.</p>
+              <address className={styles.mapAddress}>
+                <strong>{building} · {floor}</strong>
+                <span>{district}, {city}, {country}</span>
+              </address>
             </div>
-            <a className="action-link" href={`https://www.google.com/maps/dir/?${directionsParams}`} target="_blank" rel="noopener noreferrer">
-              Ouvrir l’itinéraire <Icon icon={ArrowUpRight} size={16} />
+            <a className="action-link" href={mapLink} target="_blank" rel="noopener noreferrer">
+              {officeMap.coordinates ? "Ouvrir l’itinéraire" : "Rechercher sur Google Maps"} <Icon icon={ArrowUpRight} size={16} />
             </a>
           </div>
           <OfficeMap />

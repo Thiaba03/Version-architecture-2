@@ -13,8 +13,9 @@
 .details address { font-style: normal; }
 .details strong { font-weight: 650; }
 .details p { margin-top: 3px; }
-.phone { width: fit-content; min-height: 44px; margin-top: 12px; }
-.number { display: block; margin-top: 3px; text-decoration: underline; text-underline-offset: .2em; }
+.phone { margin-top: 12px; }
+.numbers { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.number { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; text-decoration: underline; text-underline-offset: .2em; }
 .mapShortcut {
   min-height: 44px;
   padding: 0;
@@ -93,7 +94,8 @@
 
 .mapSection { scroll-margin-top: 116px; }
 .mapHeader { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 20px; }
-.mapHeader p { margin-top: 9px; color: var(--color-muted); line-height: 1.55; }
+.mapAddress { display: grid; gap: 2px; margin-top: 9px; color: var(--color-muted); font-style: normal; line-height: 1.55; }
+.mapAddress strong { color: var(--color-black); font-weight: 650; }
 .mapHeader > a { gap: 8px; }
 .mapFrame {
   isolation: isolate;

@@ -5,6 +5,9 @@ import "leaflet/dist/leaflet.css";
 import { officeAddress, officeMap } from "../../data/cabinet";
 import styles from "./Contact.module.css";
 
+const { building, floor, district } = officeAddress;
+const { coordinates, neighborhoodCenter } = officeMap;
+
 export default function OfficeMap() {
   const mapRef = useRef(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -20,8 +23,8 @@ export default function OfficeMap() {
         if (!active) return;
 
         map = leaflet.map(container, {
-          center: officeMap.coordinates,
-          zoom: 17,
+          center: coordinates || neighborhoodCenter,
+          zoom: coordinates ? 17 : 15,
           scrollWheelZoom: false,
           zoomControl: false,
         });
@@ -42,15 +45,17 @@ export default function OfficeMap() {
         });
         tiles.addTo(map);
 
-        const pin = leaflet.divIcon({
-          className: styles.mapPin,
-          html: icon(faLocationDot, { attributes: { "aria-hidden": "true" } }).html.join(""),
-          iconSize: [26, 34],
-          iconAnchor: [13, 34],
-        });
-        leaflet.marker(officeMap.coordinates, { icon: pin, interactive: false, keyboard: false })
-          .bindTooltip(officeMap.building, { permanent: true, direction: "right", offset: [12, -16] })
-          .addTo(map);
+        if (coordinates) {
+          const pin = leaflet.divIcon({
+            className: styles.mapPin,
+            html: icon(faLocationDot, { attributes: { "aria-hidden": "true" } }).html.join(""),
+            iconSize: [26, 34],
+            iconAnchor: [13, 34],
+          });
+          leaflet.marker(coordinates, { icon: pin, interactive: false, keyboard: false })
+            .bindTooltip(`${building} · ${floor}`, { permanent: true, direction: "top", offset: [0, -32] })
+            .addTo(map);
+        }
       } catch {
         if (active) setUnavailable(true);
       }
@@ -76,13 +81,13 @@ export default function OfficeMap() {
         ref={mapRef}
         className={styles.mapFrame}
         role="region"
-        aria-label={`Carte de l’immeuble ABK2 à ${officeAddress.city}`}
+        aria-label={coordinates ? `Carte de l’${building} à ${officeAddress.city}` : `Carte du quartier ${district} à ${officeAddress.city}`}
         data-lenis-prevent-touch
       />
       <p className={styles.mapNote} role="status">
-        {unavailable
-          ? "Le fond de carte est indisponible. Le bouton « Ouvrir l’itinéraire » reste accessible."
-          : "L’épingle rouge indique l’immeuble ABK2."}
+        {unavailable ? "Le fond de carte est indisponible. Vous pouvez ouvrir Google Maps ci-dessus." : (
+          coordinates ? `L’épingle indique l’entrée de l’${building}.` : `Vue du quartier ${district}.`
+        )}
       </p>
     </>
   );

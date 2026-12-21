@@ -2,8 +2,8 @@ import { config } from "@fortawesome/fontawesome-svg-core";
 import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ArrowUp, Phone } from "lucide-react";
-import { Link, useMatch } from "react-router-dom";
-import { instagramUrl, officeAddress, officePhone, officePhoneHref } from "../../data/cabinet";
+import { Link } from "react-router-dom";
+import { instagramUrl, officeAddress, officePhones } from "../../data/cabinet";
 import Icon from "../Icon/Icon";
 import styles from "./Footer.module.css";
 
@@ -12,8 +12,6 @@ config.autoAddCss = false;
 const instagramIcon = <FontAwesomeIcon icon={faInstagram} width={18} height={18} aria-hidden="true" focusable="false" />;
 
 export default function Footer() {
-  const studio = Boolean(useMatch("/studio"));
-
   function returnToTop() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById("main-content")?.focus({ preventScroll: true });
@@ -21,7 +19,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className={studio ? `${styles.footer} ${styles.studioFooter}` : styles.footer}>
+    <footer className={styles.footer}>
       <div className={styles.panel}>
         <div className={styles.columns}>
           <div className={styles.identity}>
@@ -54,14 +52,14 @@ export default function Footer() {
 
           <section aria-labelledby="footer-contact">
             <h2 id="footer-contact">Contact</h2>
-            <p>{officeAddress.street}<br />{officeAddress.city}, {officeAddress.country}</p>
+            <p>{officeAddress.building}, {officeAddress.floor}<br />{officeAddress.district}<br />{officeAddress.city}, {officeAddress.country}</p>
             <div className={styles.contactDetails}>
-              {officePhone && (
-                <a className={styles.contactRow} href={officePhoneHref}>
+              {officePhones.map(({ number, href }) => (
+                <a key={href} className={styles.contactRow} href={href}>
                   <Icon icon={Phone} size={16} />
-                  {officePhone}
+                  {number}
                 </a>
-              )}
+              ))}
               {instagramUrl ? (
                 <a className={styles.contactRow} href={instagramUrl} aria-label="ADA Architecture sur Instagram">
                   {instagramIcon}
@@ -86,7 +84,7 @@ export default function Footer() {
         </div>
       </div>
 
-      {!studio && <div className={styles.wordmark} aria-hidden="true">ADA</div>}
+      <div className={styles.wordmark} aria-hidden="true">ADA</div>
     </footer>
   );
 }

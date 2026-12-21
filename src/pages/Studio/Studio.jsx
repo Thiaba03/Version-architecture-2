@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { useScrollReveal } from "../../animations/useScrollReveal";
 import ProjectQuestions from "../../components/ProjectQuestions/ProjectQuestions";
-import { officeAddress } from "../../data/cabinet";
+import { officeAddress, officePhones } from "../../data/cabinet";
 import StudioHero from "./StudioHero";
 import styles from "./Studio.module.css";
 
@@ -10,27 +11,14 @@ const studioQuestions = [
   ["À quel moment contacter le studio ?", "Le premier échange peut avoir lieu dès que vous avez un terrain, un bâtiment ou un besoin à préciser. Les plans et le budget peuvent encore évoluer à ce stade."],
   ["Le studio intervient-il sur des bâtiments existants ?", "Oui. Pour une rénovation, nous examinons les éléments à conserver et les transformations qui amélioreraient les usages, la circulation ou la lumière."],
   ["Que préparer pour un premier rendez-vous ?", "L’adresse du lieu, des photos ou des plans si vous en disposez, et les éléments qui comptent le plus pour vous. Un délai et un budget indicatifs peuvent aider à préciser la mission."],
-  ["À quoi servent les vues en volume ?", "Elles complètent les plans pour comparer des choix concrets, comme la taille d’une ouverture, la hauteur d’un plafond ou la place du mobilier."],
-  ["Où rencontrer le cabinet ?", <>Le cabinet est situé à Hamdallaye ACI 2000, à {officeAddress.city}. L’adresse et l’itinéraire sont disponibles sur la <Link to="/contact">page Contact</Link>.</>],
+  ["Comment organiser un rendez-vous au cabinet ?", <>Appelez le cabinet pour convenir d’un rendez-vous. Le numéro et l’itinéraire figurent sur la <Link to="/contact">page Contact</Link>.</>],
 ];
 
 export default function Studio() {
   const contentRef = useRef(null);
   const introRef = useRef(null);
 
-  useEffect(() => {
-    if (typeof IntersectionObserver !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add(styles.reveal);
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: .12 });
-    contentRef.current.querySelectorAll("[data-studio-reveal]").forEach(section => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
+  useScrollReveal(contentRef, "[data-studio-reveal]", styles.reveal);
 
   function discoverStudio() {
     const intro = introRef.current;
@@ -45,40 +33,53 @@ export default function Studio() {
 
       <div className={styles.content} ref={contentRef}>
         <section className={styles.intro} aria-labelledby="studio-intro" ref={introRef} tabIndex={-1} data-studio-reveal>
-          <h2 id="studio-intro" className="editorial-title">Concevoir à partir du lieu</h2>
+          <h2 id="studio-intro" className="editorial-title">ADA Architecture, un cabinet à Bamako</h2>
           <div className={styles.prose}>
-            <p>Sur un terrain, nous commençons par regarder l’orientation, les accès et les vues. Dans un bâtiment existant, nous cherchons aussi ce qui mérite d’être gardé. Ces observations guident les premières décisions, de la position de l’entrée à la relation entre les pièces.</p>
-            <p>Nous travaillons ensuite le plan avec les personnes qui vont habiter ou utiliser le lieu. C’est à cette étape que l’on peut discuter de la circulation, de la profondeur d’une terrasse ou de la façon dont le séjour s’ouvre sur le jardin.</p>
+            <p>ADA Architecture conçoit des maisons et des lieux de travail, rénove des bâtiments existants et aménage des intérieurs. Le cabinet peut intervenir dès l’étude du lieu ou sur une partie précise du projet, comme la redistribution d’un espace ou le choix de ses finitions.</p>
+            <p>Nous travaillons avec les personnes qui utiliseront le lieu. Les plans, les vues en volume et les échantillons servent à comparer les options et à décider ensemble de ce qui convient à leurs usages.</p>
           </div>
         </section>
 
-        <section className={styles.method} aria-labelledby="studio-interior" data-studio-reveal>
-          <h2 id="studio-interior" className="editorial-title">Du premier croquis aux matériaux</h2>
+        <section className={styles.office} aria-labelledby="studio-office-title" data-studio-reveal>
+          <div className={styles.officeText}>
+            <h2 id="studio-office-title" className="editorial-title">Rencontrons-nous au cabinet</h2>
+            <p>Le cabinet est situé à Hamdallaye ACI 2000. Lors d’un premier rendez-vous, nous parlons du lieu, de vos besoins et de la mission qui vous serait utile. Vos photos, croquis ou plans peuvent servir de point de départ à la discussion.</p>
+            <address className={styles.officeAddress}>
+              <strong>Adresse du cabinet</strong>
+              <span>{officeAddress.building}, {officeAddress.floor}<br />{officeAddress.district}<br />{officeAddress.city}, {officeAddress.country}</span>
+              <span className={styles.officePhones}>
+                {officePhones.map(({ number, href }) => (
+                  <a key={href} className={styles.textLink} href={href}>{number}</a>
+                ))}
+              </span>
+            </address>
+            <Link to="/contact" className="action-link action-primary">Contact et itinéraire</Link>
+          </div>
+          <figure className={styles.officeReferences}>
+            <div className={styles.officePhotos}>
+              <img src={imageBase + "studio-reference-salle-reunion.jpg"} alt="Salle de réunion vitrée avec une grande table et un plafond à lames" width={736} height={981} loading="lazy" decoding="async" />
+              <img src={imageBase + "studio-reference-circulation.jpg"} alt="Circulation de bureaux bordée de cloisons vitrées" width={736} height={1104} loading="lazy" decoding="async" />
+            </div>
+            <figcaption>Références visuelles · Salle de réunion et circulation de bureaux</figcaption>
+          </figure>
+        </section>
+
+        <section className={styles.method} aria-labelledby="studio-method-title" data-studio-reveal>
+          <h2 id="studio-method-title" className="editorial-title">Travailler avec le cabinet</h2>
           <ol className={styles.steps} role="list">
             <li>
-              <h3>Comprendre le lieu</h3>
-              <p>Faire le point sur le programme, l’existant et les usages avant d’écarter ou de retenir les premières pistes.</p>
+              <h3>Définir la mission</h3>
+              <p>Préciser les besoins, les contraintes du lieu et les étapes sur lesquelles vous souhaitez être accompagné.</p>
             </li>
             <li>
-              <h3>Comparer les propositions</h3>
-              <p>Mettre les plans et les vues en volume côte à côte pour discuter des ouvertures, des hauteurs et de la place du mobilier.</p>
+              <h3>Examiner les options</h3>
+              <p>Discuter des croquis et des plans pour décider des circulations, des ouvertures et de la place du mobilier.</p>
             </li>
             <li>
-              <h3>Préciser les matériaux</h3>
-              <p>Observer les échantillons à la lumière du lieu et regarder comment les matières se raccordent d’une pièce à l’autre.</p>
+              <h3>Préparer la réalisation</h3>
+              <p>Affiner les matériaux et les détails retenus, puis échanger avec les intervenants selon la mission convenue.</p>
             </li>
           </ol>
-          <div className={styles.photos}>
-            <figure>
-              <img src={imageBase + "villa-contemporaine-sejour.webp"} alt="Séjour en double hauteur avec de grandes baies vitrées" width={1080} height={812} loading="lazy" />
-              <figcaption>Villa contemporaine. Le séjour s’ouvre sur la salle à manger et le jardin.</figcaption>
-            </figure>
-            <figure>
-              <img src={imageBase + "villa-contemporaine-cuisine.webp"} alt="Cuisine avec un îlot en pierre claire et des meubles en bois" width={1080} height={812} loading="lazy" />
-              <figcaption>Villa contemporaine. Le bois et la pierre claire se prolongent jusque dans la cuisine.</figcaption>
-            </figure>
-          </div>
-          <Link to="/projet/villa-contemporaine" className={styles.textLink}>Voir la fiche de la villa</Link>
         </section>
 
         <section className={styles.faq} aria-labelledby="studio-faq-title" data-studio-reveal>
@@ -87,8 +88,8 @@ export default function Studio() {
         </section>
 
         <section className={styles.invitation} aria-labelledby="studio-invitation-title" data-studio-reveal>
-          <h2 id="studio-invitation-title" className="editorial-title">Votre projet commence ici.</h2>
-          <p>Parlons du lieu, de ce que vous souhaitez y faire et des premières décisions à prendre.</p>
+          <h2 id="studio-invitation-title" className="editorial-title">Parlons de votre projet.</h2>
+          <p>Indiquez le lieu et ce que vous aimeriez construire, rénover ou aménager.</p>
           <div className={styles.invitationActions}>
             <Link to="/contact" className="action-link action-primary">Contactez-nous</Link>
             <Link to="/projets" className={styles.textLink}>Voir les projets</Link>

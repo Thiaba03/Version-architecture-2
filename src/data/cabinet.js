@@ -1,16 +1,18 @@
-const officeBuilding = "Immeuble ABK2";
-
 export const officeAddress = {
-  street: `${officeBuilding}, avenue Cheick Zayed, Hamdallaye ACI 2000`,
+  building: "Immeuble ADA HOME",
+  floor: "1er étage",
+  district: "Hamdallaye ACI 2000",
   city: "Bamako",
   country: "Mali",
 };
 
 export const officeMap = {
-  building: officeBuilding,
-  coordinates: [12.6410625, -8.0236875],
+  neighborhoodCenter: [12.63388, -8.027],
+  coordinates: null,
 };
 
 export const instagramUrl = "";
-export const officePhone = "+223 20 29 41 44";
-export const officePhoneHref = `tel:${officePhone.replace(/\s+/g, "")}`;
+export const officePhones = ["+223 75 02 13 41", "+223 90 31 99 24"].map(number => ({
+  number,
+  href: `tel:${number.replace(/\s+/g, "")}`,
+}));

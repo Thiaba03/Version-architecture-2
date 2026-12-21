@@ -8,6 +8,7 @@ const projects = [
     category: "Institutionnel",
     buildingType: "Bureaux et sièges",
     location: "Bamako, Mali",
+    mission: "Proposition architecturale pour un concours",
     status: "Concours",
     detailTitle: "Concours pour le nouveau siège de la Fédération malienne de football",
     description: "Une proposition de concours pour le nouveau siège de la Fédération malienne de football à Bamako.",
@@ -61,7 +62,8 @@ const projects = [
     category: "Résidentiel", buildingType: "Résidences et logements", clientType: "Particuliers", location: "Provence, France", year: "2025",
     surface: "240 m²",
     description: "Une résidence contemporaine pensée autour de la lumière, de la matière et du paysage.",
-    cover: `${import.meta.env.BASE_URL}images/projet-minerale.webp`,
+    cover: imageBase + "projet-minerale-facade.webp",
+    coverCaption: "Illustration générée d’une façade en pierre claire, vue depuis la cour.",
     images: [
       "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1600",
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1600",
@@ -74,7 +76,8 @@ const projects = [
     category: "Résidentiel", buildingType: "Résidences et logements", clientType: "Particuliers", location: "Côte d'Azur, France", year: "2024",
     surface: "320 m²",
     description: "Une architecture ouverte sur l'extérieur, où les volumes dialoguent avec la nature.",
-    cover: `${import.meta.env.BASE_URL}images/projet-horizon.webp`,
+    cover: imageBase + "projet-horizon-facade.webp",
+    coverCaption: "Illustration générée de la villa, de sa terrasse et du bassin face à la mer.",
     images: [
       "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1600",
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1600"
@@ -98,7 +101,8 @@ const projects = [
     category: "Résidentiel", buildingType: "Résidences et logements", clientType: "Particuliers", location: "Les Landes, France",
     year: "—", surface: "185 m²",
     description: "Une maison de bois et de verre, ouverte sur le sous-bois.",
-    cover: `${import.meta.env.BASE_URL}images/projet-pins.webp`,
+    cover: imageBase + "projet-pins-facade.webp",
+    coverCaption: "Illustration générée de la maison ouverte sur un jardin de pins.",
     images: [], illustrative: true, model: null
   },
   {
@@ -114,7 +118,8 @@ const projects = [
     category: "Résidentiel", buildingType: "Résidences et logements", clientType: "Particuliers", location: "Montpellier, France",
     year: "—", surface: "210 m²",
     description: "Des volumes en pierre claire autour d’une cour plantée et d’un bassin.",
-    cover: `${import.meta.env.BASE_URL}images/projet-patio.webp`,
+    cover: imageBase + "projet-patio-facade.webp",
+    coverCaption: "Illustration générée de la cour et de son bassin, encadrés de pierre claire.",
     images: [], illustrative: true, model: null
   }
 ];

@@ -1,13 +1,16 @@
 import styles from "./PageHero.module.css";
 
-const imageUrl = `${import.meta.env.BASE_URL}images/femafoot-facade.webp`;
+const imageBase = `${import.meta.env.BASE_URL}images/`;
 
 export default function PageHero() {
   return (
     <section className={styles.banner} aria-label="Présentation des projets">
-      <div className={styles.bannerScene} style={{ "--banner-image": `url("${imageUrl}")` }} aria-hidden="true">
-        <img src={imageUrl} alt="" width={1080} height={540} fetchpriority="high" />
-        <span className={styles.bannerTitle}>Projets</span>
+      <div className={styles.bannerScene}>
+        <picture>
+          <source media="(min-width: 600px)" srcSet={imageBase + "projets-villa-crepuscule-panoramique.webp"} />
+          <img src={imageBase + "projets-villa-crepuscule.jpg"} alt="" width={735} height={985} fetchpriority="high" />
+        </picture>
+        <h1 className={styles.bannerTitle}>Projets</h1>
       </div>
     </section>
   );

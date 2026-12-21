@@ -1,22 +1,14 @@
 import { useId, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
 import Icon from "../Icon/Icon";
+import ProjectLink from "./ProjectLink";
 import styles from "./ProjectCards.module.css";
 
 export default function ProjectCards({ projects, active, onSelect, galleryUrl }) {
   const galleryId = useId();
-  const navigate = useNavigate();
   const touchStart = useRef(null);
   const total = projects.length;
   const visible = [...projects.slice(active), ...projects.slice(0, active)].slice(0, 3);
-
-  function openProject(event, slug) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-    event.preventDefault();
-    navigate(`/projet/${slug}`, { state: { galleryUrl, galleryScroll: window.scrollY } });
-  }
 
   function move(direction) {
     onSelect((active + direction + total) % total);
@@ -45,10 +37,10 @@ export default function ProjectCards({ projects, active, onSelect, galleryUrl })
       <div className={styles.frame} onTouchStart={startSwipe} onTouchEnd={finishSwipe}>
         <div id={galleryId} className={styles.grid}>
           {visible.map(project => (
-            <Link
+            <ProjectLink
               key={project.id}
-              to={`/projet/${project.slug}`}
-              onClick={event => openProject(event, project.slug)}
+              slug={project.slug}
+              galleryUrl={galleryUrl}
               className={styles.card}
               aria-label={`Voir le projet ${project.title}`}
             >
@@ -60,7 +52,7 @@ export default function ProjectCards({ projects, active, onSelect, galleryUrl })
                 <h3>{project.title}</h3>
                 <p>{project.description}</p>
               </div>
-            </Link>
+            </ProjectLink>
           ))}
         </div>
         {total > 1 && (

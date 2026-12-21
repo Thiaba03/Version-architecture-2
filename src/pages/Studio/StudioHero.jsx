@@ -5,8 +5,8 @@ import { officeAddress } from "../../data/cabinet";
 import styles from "./Studio.module.css";
 
 const baseUrl = import.meta.env.BASE_URL;
-const poster = baseUrl + "images/atelier-facade.webp";
-const videoUrl = baseUrl + "videos/studio-facade.mp4";
+const poster = baseUrl + "images/studio-locaux-facade.webp";
+const videoUrl = baseUrl + "videos/studio-locaux.mp4";
 
 function play(video) {
   video.play()?.catch(() => {
@@ -66,7 +66,7 @@ export default function StudioHero({ onDiscover }) {
 
   return (
     <header className={styles.hero} ref={heroRef}>
-      <img className={styles.heroPoster} src={poster} alt="" width={1680} height={840} fetchpriority="high" />
+      <img className={styles.heroPoster} src={poster} alt="" width={1920} height={1080} fetchpriority="high" />
       <video
         ref={videoRef}
         className={styles.heroVideo}
@@ -85,11 +85,12 @@ export default function StudioHero({ onDiscover }) {
       <div className={styles.heroText}>
         <p>ADA Architecture · {officeAddress.city}</p>
         <h1>Le studio</h1>
-        <p>Nous concevons, rénovons et aménageons des lieux de vie et de travail.</p>
+        <p>Notre cabinet d’architecture, de rénovation et d’aménagement intérieur à Hamdallaye ACI 2000.</p>
         <button type="button" className={`action-link action-inverse ${styles.discover}`} onClick={onDiscover}>
           Découvrir le studio <Icon icon={ArrowDown} size={16} />
         </button>
       </div>
+      <p className={styles.heroCredit}>Visuel d’illustration</p>
       {!unavailable && (
         <button type="button" className={styles.videoControl} onClick={togglePlayback}
           aria-label={playing ? "Mettre la vidéo en pause" : "Lire la vidéo"}>
